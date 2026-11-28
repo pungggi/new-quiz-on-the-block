@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="QuizQuestion" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/quiz_question.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+question = "Was hilft deinem Körper, gesund und fit zu bleiben?"
+answers = PackedStringArray("Ausreichend schlafen, sich bewegen und Wasser trinken", "Den ganzen Tag sitzen und Süßes essen", "Nachts lange aufbleiben")
+correct_answer_index = 0
+category = "health"
+difficulty = 2
+hint = "Denk an Schlaf, Bewegung und Durst."
+explanation = "Schlaf, Bewegung und Wasser geben deinem Körper Energie und halten dich gesund."
+reward_points = 15
+tags = PackedStringArray("health", "habits", "medium")

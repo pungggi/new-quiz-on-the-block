@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="QuizQuestion" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/quiz_question.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+question = "Ein Polizist spricht dich an. Wie verhältst du dich richtig?"
+answers = PackedStringArray("Wegrennen und schreien", "Freundlich antworten und die Wahrheit sagen", "Nichts sagen und wegsehen")
+correct_answer_index = 1
+category = "police"
+difficulty = 2
+hint = "Polizisten sind Helfer, keine Angst-Personen."
+explanation = "Polizisten sind dafür da, dir zu helfen. Wer freundlich und ehrlich antwortet, kann am besten unterstützt werden."
+reward_points = 15
+tags = PackedStringArray("police", "behavior", "medium")

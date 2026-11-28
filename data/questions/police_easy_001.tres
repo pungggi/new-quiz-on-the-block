@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="QuizQuestion" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/quiz_question.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+question = "Welche Nummer rufst du an, wenn du die Polizei brauchst?"
+answers = PackedStringArray("112", "110", "192")
+correct_answer_index = 1
+category = "police"
+difficulty = 1
+hint = "Die Zahl klingt wie 'elf-null'."
+explanation = "Die 110 ist der Notruf der Polizei in Deutschland. Die 112 ist für Feuerwehr und Rettungsdienst."
+reward_points = 10
+tags = PackedStringArray("emergency", "number", "police", "easy")
