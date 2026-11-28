@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="QuizQuestion" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/quiz_question.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+question = "Welche Nummer rufst du in der Schweiz an, wenn du einen Krankenwagen brauchst?"
+answers = PackedStringArray("117", "118", "144")
+correct_answer_index = 2
+category = "health"
+country = "CH"
+difficulty = 1
+hint = "Eins-vier-vier: der Notruf der Sanität."
+explanation = "Die 144 ist in der Schweiz der Notruf für Sanität und Krankenwagen. Polizei 117, Feuerwehr 118, Sanität 144."
+reward_points = 10
+tags = PackedStringArray("emergency", "number", "ambulance", "switzerland", "easy")

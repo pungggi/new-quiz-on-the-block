@@ -11,6 +11,7 @@ class_name SelectionButtons
 ## Usage:
 ##   SelectionButtons.create_avatar_buttons(container, callback)
 ##   SelectionButtons.create_grade_buttons(container, callback)
+##   SelectionButtons.create_country_buttons(container, callback)
 ##   SelectionButtons.create_category_checkboxes(container, callback)
 
 const AVATAR_BUTTON_SIZE := Vector2(48, 48)
@@ -81,6 +82,34 @@ static func create_grade_buttons(
 static func update_grade_selection(buttons: Array[Button], selected_grade: int) -> void:
 	for i: int in range(buttons.size()):
 		buttons[i].button_pressed = (i == selected_grade)
+
+
+## Create the country picker as radio chips: a ButtonGroup keeps exactly
+## one of them pressed (a country is a fact about the player, not a
+## preference one could switch off), so no update call is needed.
+## Returns Dictionary[String, Button] mapping country code to button
+static func create_country_buttons(
+	container: Container,
+	callback: Callable,
+	selected_country: String = PlayerProfile.COUNTRY_DEFAULT
+) -> Dictionary:
+	_clear(container)
+
+	var group := ButtonGroup.new()
+	var buttons: Dictionary = {}
+
+	for code: String in PlayerProfile.ALL_COUNTRIES:
+		var chip := Button.new()
+		chip.text = PlayerProfile.COUNTRY_NAMES.get(code, code)
+		chip.theme_type_variation = &"ChipButton"
+		chip.toggle_mode = true
+		chip.button_group = group
+		chip.button_pressed = (code == selected_country)
+		chip.pressed.connect(callback.bind(code))
+		container.add_child(chip)
+		buttons[code] = chip
+
+	return buttons
 
 
 ## Create the quiz category pickers as toggle chips.

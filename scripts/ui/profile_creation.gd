@@ -1,21 +1,25 @@
 class_name ProfileCreation
 extends MenuDialog
 
-## Profile Creation - shown on first launch to get name, avatar, grade and
-## quiz categories. Layout comes from MenuDialog; ESC is off because the
-## first profile has to be finished.
+## Profile Creation - shown on first launch to get name, country, avatar,
+## grade and quiz categories. Layout comes from MenuDialog; ESC is off
+## because the first profile has to be finished.
 
 signal profile_completed(profile: PlayerProfile)
 
 @onready var name_input: LineEdit = %NameInput
 @onready var avatar_container: HFlowContainer = %AvatarContainer
 @onready var grade_container: HFlowContainer = %GradeContainer
+@onready var country_container: HFlowContainer = %CountryContainer
 @onready var category_container: HFlowContainer = %CategoryContainer
 @onready var start_button: Button = %StartButton
 @onready var error_label: Label = %ErrorLabel
 
 var _selected_grade: int = -1
 var _selected_avatar: String = "fox"
+## Country the child lives in; the picker is a radio group, so there is
+## always exactly one selection (the default until the child picks one)
+var _selected_country: String = PlayerProfile.COUNTRY_DEFAULT
 var _grade_buttons: Array[Button] = []
 var _avatar_buttons: Dictionary = {}
 var _category_checkboxes: Dictionary = {}
@@ -34,6 +38,9 @@ func _ready() -> void:
 	_grade_buttons = SelectionButtons.create_grade_buttons(
 		grade_container, _on_grade_selected, _selected_grade
 	)
+	# The country chips are a ButtonGroup: they update themselves, so the
+	# dictionary of buttons is not needed here
+	SelectionButtons.create_country_buttons(country_container, _on_country_selected, _selected_country)
 	_category_checkboxes = SelectionButtons.create_category_checkboxes(
 		category_container, _on_category_toggled
 	)
@@ -65,6 +72,13 @@ func _on_grade_selected(grade: int) -> void:
 	AudioManager.play_sfx(AudioManager.SFX.BUTTON_CLICK)
 	SelectionButtons.update_grade_selection(_grade_buttons, _selected_grade)
 	_validate_input()
+
+
+## The ButtonGroup has already switched the pressed chip; nothing to
+## validate: a country is always selected.
+func _on_country_selected(country: String) -> void:
+	_selected_country = country
+	AudioManager.play_sfx(AudioManager.SFX.BUTTON_CLICK)
 
 
 func _on_name_changed(_new_text: String) -> void:
@@ -117,7 +131,7 @@ func _on_start_pressed() -> void:
 	AudioManager.play_sfx(AudioManager.SFX.UNLOCK)
 
 	var profile: PlayerProfile = ProfileManager.create_profile(
-		player_name, _selected_grade, selected_cats, _selected_avatar
+		player_name, _selected_grade, selected_cats, _selected_avatar, _selected_country
 	)
 
 	# The chosen grade sets the reading level for everything from now on

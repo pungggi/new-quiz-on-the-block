@@ -58,11 +58,18 @@ func needs_profile_creation() -> bool:
 
 
 ## Create a new profile
-func create_profile(player_name: String, grade_level: int, categories: Array = [], avatar: String = "fox") -> PlayerProfile:
+func create_profile(
+	player_name: String,
+	grade_level: int,
+	categories: Array = [],
+	avatar: String = "fox",
+	country: String = PlayerProfile.COUNTRY_DEFAULT
+) -> PlayerProfile:
 	var new_profile := PlayerProfile.new()
 	new_profile.player_name = player_name
 	new_profile.avatar_id = avatar
 	new_profile.grade_level = clampi(grade_level, 0, 10)
+	new_profile.country = country
 	new_profile.enabled_categories = categories
 	new_profile.total_points = 100
 	new_profile.created_at = Time.get_datetime_string_from_system()
@@ -188,6 +195,30 @@ func get_grade_level() -> int:
 	if current_profile:
 		return current_profile.grade_level
 	return 0
+
+
+## Country the current profile lives in (ISO code). QuizManager only
+## serves the country-specific questions matching it. A profile saved
+## before the setting existed counts as the default country.
+func get_country() -> String:
+	if current_profile:
+		return current_profile.get_country()
+	return PlayerProfile.COUNTRY_DEFAULT
+
+
+## Set the country of the current profile (picker in the profile dialog).
+## Unknown codes are ignored: the quiz filter relies on ALL_COUNTRIES.
+func set_country(country: String) -> void:
+	if current_profile == null:
+		return
+	if country not in PlayerProfile.ALL_COUNTRIES:
+		push_warning("ProfileManager: Unknown country '%s'" % country)
+		return
+	if current_profile.country == country:
+		return
+	current_profile.country = country
+	profile_updated.emit(current_profile)
+	save_profile()
 
 
 ## Get current points

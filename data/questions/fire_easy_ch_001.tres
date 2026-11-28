@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="QuizQuestion" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/quiz_question.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+question = "Welche Nummer rufst du in der Schweiz an, wenn es brennt?"
+answers = PackedStringArray("118", "144", "110")
+correct_answer_index = 0
+category = "fire"
+country = "CH"
+difficulty = 1
+hint = "Eins-achtzehn: zwei Einsen und dann eine Acht."
+explanation = "In der Schweiz ist die 118 der Notruf der Feuerwehr. Die 112 funktioniert europaweit - auch in der Schweiz."
+reward_points = 10
+tags = PackedStringArray("emergency", "fire", "switzerland", "easy")

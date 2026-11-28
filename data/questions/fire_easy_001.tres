@@ -8,6 +8,7 @@ question = "Welche Nummer rufst du an, wenn es brennt?"
 answers = PackedStringArray("110", "112", "118")
 correct_answer_index = 1
 category = "fire"
+country = "DE"
 difficulty = 1
 hint = "Der Notruf der Feuerwehr gilt in ganz Europa: eins-eins-zwei."
 explanation = "Die 112 ist der Notruf für Feuerwehr und Rettungsdienst. Die 110 ist die Polizei."

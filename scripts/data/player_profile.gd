@@ -34,6 +34,17 @@ const CATEGORY_NAMES: Dictionary = {
 	"history": "📜 Geschichte",
 }
 
+## Countries the game can be played in (ISO 3166-1 alpha-2), with the
+## labels of the picker. Every country shares the universal questions and
+## adds its own facts (emergency numbers, money).
+const COUNTRY_DEFAULT: String = "CH"
+const ALL_COUNTRIES: Array = ["CH", "DE", "AT"]
+const COUNTRY_NAMES: Dictionary = {
+	"CH": "🇨🇭 Schweiz",
+	"DE": "🇩🇪 Deutschland",
+	"AT": "🇦🇹 Österreich",
+}
+
 ## Available avatars
 const ALL_AVATARS: Array = ["fox", "bear", "lion", "panda", "unicorn", "frog", "owl", "koala", "butterfly", "octopus"]
 const AVATAR_EMOJIS: Dictionary = {
@@ -91,6 +102,13 @@ const GRADE_POINT_MULTIPLIER: Dictionary = {
 
 ## Enabled quiz categories (empty = all enabled)
 @export var enabled_categories: Array = []
+
+## Country the child lives in (ISO 3166-1 alpha-2, see ALL_COUNTRIES).
+## Like the grade level this is a fact about the player, not a preference:
+## it decides which country-specific questions are asked (police 117 in
+## Switzerland, 110 in Germany). The subject filter above narrows the
+## random quiz only; the country applies to every question.
+@export var country: String = COUNTRY_DEFAULT
 
 ## Total education points earned
 @export var total_points: int = 100 # Start with 100 points
@@ -190,6 +208,14 @@ func is_category_enabled(category: String) -> bool:
 	return category in enabled_categories
 
 
+## Country code as saved. Profiles from before the setting existed have
+## an empty or unknown code: they count as the default country.
+func get_country() -> String:
+	if country in ALL_COUNTRIES:
+		return country
+	return COUNTRY_DEFAULT
+
+
 ## Get list of enabled categories
 func get_enabled_categories() -> Array:
 	if enabled_categories.is_empty():
@@ -208,6 +234,7 @@ func to_dict() -> Dictionary:
 		"player_name": player_name,
 		"avatar_id": avatar_id,
 		"grade_level": grade_level,
+		"country": get_country(),
 		"enabled_categories": enabled_categories,
 		"total_points": total_points,
 		"total_correct_answers": total_correct_answers,
@@ -233,6 +260,11 @@ func from_dict(data: Dictionary) -> void:
 	player_name = data.get("player_name", "")
 	avatar_id = data.get("avatar_id", "fox")
 	grade_level = data.get("grade_level", 0)
+	# Profiles saved before the country existed have no field, and a save
+	# from another version may carry a code this game does not know: both
+	# get the default country (same as a new profile).
+	var saved_country: String = data.get("country", COUNTRY_DEFAULT)
+	country = saved_country if saved_country in ALL_COUNTRIES else COUNTRY_DEFAULT
 	enabled_categories = data.get("enabled_categories", [])
 	total_points = data.get("total_points", 100)
 	total_correct_answers = data.get("total_correct_answers", 0)
