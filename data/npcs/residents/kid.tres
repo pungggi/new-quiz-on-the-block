@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="NPCData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/npc_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "kid"
+display_name = "Kind"
+category = "sport"
+reward_points = 10
+color = Color(1, 0.6, 0.8, 1)
+shape_type = 0
+emoji = "🤸"
+description = "Tobt sich auf dem Spielplatz aus und liebt Bewegung."
+article = "Ein"
+can_make_fire = false

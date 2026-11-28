@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="NPCData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/npc_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "firefighter"
+display_name = "Feuerwehrfrau"
+category = "fire"
+reward_points = 15
+color = Color(0.85, 0.15, 0.1, 1)
+shape_type = 2
+emoji = "🚒"
+description = "Löscht Brände und hilft in jeder Notlage."
+article = "Eine"
+can_make_fire = false

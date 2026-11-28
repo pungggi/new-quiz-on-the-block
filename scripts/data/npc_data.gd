@@ -35,6 +35,10 @@ enum ShapeType {CAPSULE, CYLINDER, BOX, SPHERE}
 ## Description shown in tooltip
 @export var description: String = "Ein freundlicher Lehrer."
 
+## Indefinite article for the display name ("Ein"/"Eine"), so a move-in
+## message can say "Eine Feuerwehrfrau zieht ein!". Empty = no article.
+@export var article: String = ""
+
 ## Whether this NPC can make a campfire during night
 @export var can_make_fire: bool = false
 
@@ -42,6 +46,13 @@ enum ShapeType {CAPSULE, CYLINDER, BOX, SPHERE}
 ## Get a formatted reward string
 func get_reward_text() -> String:
 	return "+%d 📚" % reward_points
+
+
+## "🚓 Ein Polizist zieht ein!" - said when a building's resident moves in
+func get_move_in_text() -> String:
+	if article.is_empty():
+		return "%s %s zieht ein!" % [emoji, display_name]
+	return "%s %s %s zieht ein!" % [emoji, article, display_name]
 
 
 ## Get category display name (German)
@@ -61,5 +72,15 @@ func get_category_display_name() -> String:
 			return "Musik"
 		"art":
 			return "Kunst"
+		"sport":
+			return "Sport"
+		"police":
+			return "Polizei"
+		"fire":
+			return "Feuerwehr"
+		"health":
+			return "Gesundheit"
+		"everyday":
+			return "Alltag"
 		_:
 			return category.capitalize()

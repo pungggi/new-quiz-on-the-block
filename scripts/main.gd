@@ -73,6 +73,15 @@ func _ready() -> void:
 		_prop_manager.initialize(props_root)
 		_prop_manager.decorate_world()
 
+	# One person per building (police officer, baker, kid on the playground
+	# ...), derived from the placed buildings and streaming with the
+	# chunks. Starts after the saved buildings are back and the props have
+	# claimed their cells, so nobody moves into a tree.
+	var residents := ResidentsManager.new()
+	residents.name = "ResidentsManager"
+	add_child(residents)
+	residents.initialize(self)
+
 	if build_cursor:
 		build_cursor.building_placed.connect(_on_building_placed)
 

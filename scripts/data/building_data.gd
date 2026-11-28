@@ -54,6 +54,12 @@ class_name BuildingData
 ## Quiz category to use when interacting with this building (empty = random category)
 @export var quiz_category: String = ""
 
+## Who lives and works here: the file name (without extension) of the
+## role in data/npcs/residents/ that moves in when the building is placed
+## ("police_officer" ...). Empty = nobody moves in (roads, lamps). Exactly
+## one person per building, whatever the size.
+@export var resident_id: String = ""
+
 
 ## Check if player meets unlock requirements
 ## Accepts either a PlayerProfile or a legacy stats Dictionary

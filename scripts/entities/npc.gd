@@ -31,6 +31,19 @@ var _build_result: BlockyCharacterBuilder.BuildResult
 ## Is this NPC currently in a quiz?
 var _in_quiz: bool = false
 
+## Correct answer: ambient teachers jump and leave for good. A building
+## resident stays (exactly one person per building, see
+## ResidentsManager) and only hops for joy.
+var vanish_after_success: bool = true
+## Short pause of the walk while the resident hops for joy
+var _celebrating: bool = false
+
+## Home of a building resident (the building's footprint center): wander
+## targets stay within _home_radius of it. Ambient teachers have none.
+const NO_HOME: Vector3 = Vector3.INF
+var _home_position: Vector3 = NO_HOME
+var _home_radius: float = 0.0
+
 ## Is mouse hovering over this NPC?
 var _is_hovered: bool = false
 
@@ -101,7 +114,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if _in_quiz:
+	if _in_quiz or _celebrating:
 		return
 
 	# Move towards target
@@ -166,6 +179,11 @@ func _physics_process(delta: float) -> void:
 
 
 func _pick_new_target() -> void:
+	# Residents never leave home: no trips to other buildings
+	if has_home():
+		_pick_home_target()
+		return
+
 	# 30% chance to walk towards a building if any exist
 	var npc_manager: Node = get_node_or_null("/root/NPCManager")
 	if npc_manager and not npc_manager._building_positions.is_empty() and randf() < 0.3:
@@ -174,6 +192,43 @@ func _pick_new_target() -> void:
 
 	# Default: random point within walk range
 	_pick_random_target()
+
+
+## Make this NPC a building resident: it wanders around world_position (the
+## building) within radius and never walks off. Call before add_child so the
+## first target picked in _ready is a home target.
+func set_home(world_position: Vector3, radius: float = 8.0) -> void:
+	_home_position = world_position
+	_home_radius = maxf(radius, 1.0)
+
+
+func has_home() -> bool:
+	return _home_radius > 0.0
+
+
+func get_home() -> Vector3:
+	return _home_position
+
+
+## Residents' targets lie around the HOME, not around the current position
+## (they would drift away over time otherwise). Only walkable, free cells
+## count; nothing found = stand still until the next try.
+func _pick_home_target() -> void:
+	_target_position = global_position
+	for i in range(8):
+		var angle := randf() * TAU
+		var distance := randf_range(1.5, _home_radius)
+		var candidate := Vector3(
+			_home_position.x + cos(angle) * distance,
+			Config.GROUND_Y,
+			_home_position.z + sin(angle) * distance
+		)
+		candidate.x = clampf(candidate.x, Config.WORLD_MIN_X + 0.5, Config.WORLD_MAX_X - 0.5)
+		candidate.z = clampf(candidate.z, Config.WORLD_MIN_Z + 0.5, Config.WORLD_MAX_Z - 0.5)
+		if _is_walkable(candidate.x, candidate.z) and not _is_blocked_by_structure(candidate):
+			_target_position = candidate
+			break
+	_walk_timer = randf_range(2.0, 5.0)
 
 
 func _pick_random_target() -> void:
@@ -218,6 +273,21 @@ func _pick_building_target(building_positions: Array[Vector3]) -> void:
 func _is_walkable(x: float, z: float) -> bool:
 	var col: Dictionary = WorldManager.terrain_column(int(floor(x)), int(floor(z)))
 	return col["top"] == Config.VoxelType.GRASS and not col["water"]
+
+
+## True if a building or prop stands on this cell (point query on their
+## collision layers, the NPC's own layer is not in the mask). The own home
+## building counts too: residents walk around it, never into it.
+func _is_blocked_by_structure(pos: Vector3) -> bool:
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	if space == null:
+		return false
+	var query := PhysicsPointQueryParameters3D.new()
+	query.position = Vector3(pos.x, pos.y + 0.5, pos.z)
+	query.collision_mask = Config.BUILDING_COLLISION_LAYER | Config.PROP_COLLISION_LAYER
+	query.collide_with_bodies = true
+	query.collide_with_areas = false
+	return not space.intersect_point(query).is_empty()
 
 
 func _clamp_target_to_world() -> void:
@@ -416,16 +486,27 @@ func on_quiz_result(was_correct: bool) -> void:
 
 
 func _on_correct_answer() -> void:
-	# Happy animation - jump and disappear
-	AudioManager.play_sfx(AudioManager.SFX.NPC_DESPAWN)
-
-	# Spawn celebration particles
 	_spawn_celebration_particles()
 
 	var tween := create_tween()
-	tween.tween_property(self, "position:y", position.y + 2.0, 0.3).set_ease(Tween.EASE_OUT)
-	tween.parallel().tween_property(self, "scale", Vector3(0.1, 0.1, 0.1), 0.3)
-	tween.tween_callback(queue_free)
+	if vanish_after_success:
+		# Happy animation - jump and disappear
+		AudioManager.play_sfx(AudioManager.SFX.NPC_DESPAWN)
+		tween.tween_property(self, "position:y", position.y + 2.0, 0.3).set_ease(Tween.EASE_OUT)
+		tween.parallel().tween_property(self, "scale", Vector3(0.1, 0.1, 0.1), 0.3)
+		tween.tween_callback(queue_free)
+	else:
+		# Building residents stay: a happy hop in place, then back to
+		# watching over their home. The walk pauses so the hop is not
+		# flattened by the ground-following lerp.
+		AudioManager.play_sfx(AudioManager.SFX.POINTS_GAIN)
+		_celebrating = true
+		var ground_y: float = position.y
+		tween.tween_property(self, "position:y", ground_y + 0.6, 0.25).set_ease(Tween.EASE_OUT)
+		tween.tween_property(self, "position:y", ground_y, 0.3).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_BOUNCE)
+		tween.tween_callback(func() -> void:
+			_celebrating = false
+		)
 
 
 func _spawn_celebration_particles() -> void:
