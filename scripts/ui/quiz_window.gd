@@ -17,6 +17,10 @@ signal quiz_closed
 
 var _current_question: QuizQuestion = null
 var _answer_buttons: Array[Button] = []
+## Button i shows answers[_answer_display_order[i]]: a fresh shuffle per question
+## keeps the correct answer from always sitting on the same button, so kids
+## cannot memorize button positions instead of reading the answers.
+var _answer_display_order: Array[int] = []
 var _current_category: String = ""
 var _npc_manager: Node = null
 var _quiz_manager: Node = null
@@ -136,6 +140,7 @@ func _load_random_question() -> void:
 
 	if not _current_question:
 		question_label.text = "Keine Fragen verfügbar!"
+		_answer_display_order = []
 		for btn in _answer_buttons:
 			btn.visible = false
 		return
@@ -152,11 +157,12 @@ func _load_random_question() -> void:
 	# Display question
 	question_label.text = _current_question.question
 
-	# Display answers
+	# Display answers in a freshly shuffled order (see _answer_display_order)
+	_answer_display_order = _make_answer_order(_current_question.answers.size())
 	for i in range(_answer_buttons.size()):
 		var btn := _answer_buttons[i]
-		if i < _current_question.answers.size():
-			btn.text = _current_question.answers[i]
+		if i < _answer_display_order.size():
+			btn.text = _current_question.answers[_answer_display_order[i]]
 			btn.visible = true
 			btn.disabled = false
 		else:
@@ -169,6 +175,25 @@ func _load_random_question() -> void:
 	_focus_first_answer.call_deferred()
 
 
+## Build a shuffled display order for `count` answers so the correct answer
+## does not always sit on the same button (see _answer_display_order).
+func _make_answer_order(count: int) -> Array[int]:
+	var order: Array[int] = []
+	order.resize(count)
+	for i: int in range(count):
+		order[i] = i
+	order.shuffle()
+	return order
+
+
+## Index of the button that currently displays the given answer index.
+func _button_index_for_answer(answer_index: int) -> int:
+	for i: int in range(_answer_display_order.size()):
+		if _answer_display_order[i] == answer_index:
+			return i
+	return answer_index
+
+
 ## Give keyboard focus to the first selectable answer button.
 ## Falls back to the close button when no answers are available.
 func _focus_first_answer() -> void:
@@ -179,10 +204,15 @@ func _focus_first_answer() -> void:
 	close_button.grab_focus()
 
 
-func _on_answer_pressed(answer_index: int) -> void:
+func _on_answer_pressed(button_index: int) -> void:
 	if not _current_question:
 		return
 
+	# Buttons show the answers in a shuffled order: translate the pressed
+	# button back into the question's own answer index.
+	var answer_index: int = button_index
+	if button_index >= 0 and button_index < _answer_display_order.size():
+		answer_index = _answer_display_order[button_index]
 	var is_correct: bool = _current_question.is_correct(answer_index)
 
 	# Play sound
@@ -191,13 +221,14 @@ func _on_answer_pressed(answer_index: int) -> void:
 	# Visual feedback with animations
 	if is_correct:
 		# Disable all buttons and highlight correct
+		var correct_button: int = _button_index_for_answer(_current_question.correct_answer_index)
 		for i in range(_answer_buttons.size()):
 			_answer_buttons[i].disabled = true
-			if i == _current_question.correct_answer_index:
+			if i == correct_button:
 				_animate_correct_button(_answer_buttons[i])
 	else:
 		# Animate wrong button
-		_animate_wrong_button(_answer_buttons[answer_index])
+		_animate_wrong_button(_answer_buttons[button_index])
 
 		# Show hint on first wrong answer if available
 		if not _used_second_chance and _current_question.hint != "":
@@ -211,14 +242,15 @@ func _on_answer_pressed(answer_index: int) -> void:
 				grade = ProfileManager.current_profile.grade_level
 			if grade <= 4:
 				# Disable only the wrong button, let player retry
-				_answer_buttons[answer_index].disabled = true
+				_answer_buttons[button_index].disabled = true
 				_focus_first_answer()
 				return
 
 		# No second chance (or already used): disable all, highlight correct
+		var correct_button: int = _button_index_for_answer(_current_question.correct_answer_index)
 		for i in range(_answer_buttons.size()):
 			_answer_buttons[i].disabled = true
-			if i == _current_question.correct_answer_index:
+			if i == correct_button:
 				_animate_correct_button(_answer_buttons[i])
 
 	# Show explanation if available
