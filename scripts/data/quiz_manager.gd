@@ -62,8 +62,14 @@ func get_questions(category: String = "", min_difficulty: int = 1, max_difficult
 	return filtered
 
 
-## Get a random question matching criteria
-## If use_profile is true, filters by player's grade level and enabled categories
+## Get a random question matching criteria.
+## use_profile keeps the question inside the player's grade level (allowed
+## difficulties) and, for the random quiz only, inside the subjects picked
+## in the profile. A named category is the topic of an NPC or building the
+## player walked up to on purpose (the officer at the police station asks
+## police questions), so it is served whatever subjects are picked: before,
+## every teacher outside the four school subjects (music, art, language)
+## and every resident role only said "Keine Fragen verfügbar!".
 func get_random_question(category: String = "", max_difficulty: int = 5, use_profile: bool = true) -> QuizQuestion:
 	var allowed_difficulties: Array = [1, 2, 3]
 	var enabled_categories: Array = []
@@ -76,6 +82,11 @@ func get_random_question(category: String = "", max_difficulty: int = 5, use_pro
 				allowed_difficulties = profile_mgr.get_allowed_difficulties()
 			if profile_mgr.has_method("get_enabled_categories"):
 				enabled_categories = profile_mgr.get_enabled_categories()
+
+	# The subject filter narrows the random quiz ("any" question); a named
+	# topic is always served
+	if category != "":
+		enabled_categories = []
 
 	# Filter questions by allowed difficulties and categories
 	var pool: Array[QuizQuestion] = []
