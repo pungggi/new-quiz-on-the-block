@@ -188,6 +188,12 @@ static func _topmost_visible() -> MenuDialog:
 	return null
 
 
+## True while any dialog is shown. The first-person camera asks this
+## to decide whether the mouse belongs to the game or to a dialog.
+static func is_any_open() -> bool:
+	return _topmost_visible() != null
+
+
 ## ESC was pressed while this dialog is on top. Return true if it was used.
 ## Subclasses override this to close their own way.
 func _on_escape() -> bool:
