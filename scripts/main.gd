@@ -7,7 +7,7 @@ const STATS_DIALOG_SCENE := preload("res://scenes/ui/stats_dialog.tscn")
 const ACHIEVEMENTS_DIALOG_SCENE := preload("res://scenes/ui/achievements_dialog.tscn")
 
 @onready var chunk_root: Node3D = $ChunkRoot
-@onready var camera_rig: Node3D = $CameraRig
+@onready var camera_rig: RTSCamera = $CameraRig
 @onready var hud: HUD = $UI/HUD
 @onready var quiz_window: QuizWindow = $UI/QuizWindow
 @onready var buildings_root: Node3D = $Buildings
@@ -52,6 +52,10 @@ func _ready() -> void:
 	hud.set_bottom_bar(building_panel)
 	hud.set_day_night(day_night)
 	quiz_window.set_bottom_bar(building_panel)
+
+	# The rig decides on the WALK perspective (C key): the player hides its
+	# body for the eye view and the HUD says which view is on
+	camera_rig.perspective_changed.connect(_on_perspective_changed)
 
 	# Get autoloads
 	_npc_manager = get_node_or_null("/root/NPCManager")
@@ -144,6 +148,17 @@ func _input(event: InputEvent) -> void:
 
 func _on_hud_quiz_requested() -> void:
 	quiz_window.open()
+
+
+## C in WALK mode switched between the eye view and the third person
+func _on_perspective_changed(first_person: bool) -> void:
+	var player: Player = GameMode.player as Player
+	if player:
+		player.set_first_person(first_person)
+	if first_person:
+		hud.show_toast("🔍 Ego-Ansicht [C]", UITheme.BLUE)
+	else:
+		hud.show_toast("🎥 Außenansicht [C]", Color(1.0, 0.75, 0.3))
 
 
 ## A menu asked for by the HUD goes onto the UI layer, like the HUD itself

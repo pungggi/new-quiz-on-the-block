@@ -1,9 +1,18 @@
 extends Node3D
+class_name RTSCamera
 
 ## RTS Camera Controller
 ##
 ## Controls a strategy camera with pan, rotate, zoom, and edge-pan.
 ## Supports two modes: BUILD (free camera) and WALK (follows player).
+##
+## WALK mode has two perspectives, switched with C (action
+## toggle_camera_perspective). Both use the one Camera3D of this rig:
+##   - third person (default): the camera trails the player
+##   - first person: the rig sits at the player's eye, the spring arm is
+##     short, the captured mouse looks around. main.gd hides the body.
+## The eye view is a perspective INSIDE WALK mode, not a mode of its own:
+## switching to BUILD (TAB) always returns to the third person.
 ##
 ## Camera Rig Structure:
 ## - CameraRig (this script)
@@ -13,6 +22,8 @@ extends Node3D
 ##         - Camera3D - actual camera
 
 signal camera_moved(global_position: Vector3)
+## The WALK perspective switched (C key): true = eye view, false = third person
+signal perspective_changed(first_person: bool)
 
 # Pan settings
 @export var pan_speed: float = 20.0
@@ -67,8 +78,30 @@ var _last_mouse_position: Vector2 = Vector2.ZERO
 @export var follow_distance: float = 12.0
 @export var follow_height_offset: float = 0.0
 
+# First-person perspective (WALK mode, C key)
+@export var first_person_distance: float = 0.35 # spring arm length at the eye: the camera looks from just behind the head
+@export var eye_height: float = 1.1 # above the player's feet: centre of the blocky head (MeshInstance y 0.2 + head y 0.9)
+@export var look_sensitivity_degrees: float = 0.15 # turn per mouse pixel
+@export var fp_min_pitch: float = -85.0 # look down
+@export var fp_max_pitch: float = 85.0 # look up
+
 # GameMode reference
 var _game_mode: Node
+
+# First-person state
+var _first_person: bool = false
+## The capture is our own bookkeeping: the headless display server always
+## reports MOUSE_MODE_VISIBLE, so tests ask this flag instead of Input
+var _mouse_captured: bool = false
+## The mouse should be captured whenever no dialog is open. Cleared by ESC
+## (which only hands the mouse back), set again when a dialog closed.
+var _capture_wanted: bool = false
+## A dialog interrupted the capture: hand the mouse back once it is gone
+var _dialog_seen: bool = false
+# Third-person values, restored when the eye view ends
+var _tp_spring_length: float = 20.0
+var _tp_pitch_degrees: float = -45.0
+
 
 func _ready() -> void:
 	if use_world_bounds:
@@ -114,6 +147,10 @@ func _ready() -> void:
 
 	# Get GameMode reference
 	_game_mode = get_node_or_null("/root/GameMode")
+	if _game_mode:
+		# TAB to BUILD ends the eye view (the mode is polled otherwise)
+		_game_mode.mode_changed.connect(_on_mode_changed)
+
 
 func _process(delta: float) -> void:
 	if not _viewport or not yaw_pivot:
@@ -121,7 +158,10 @@ func _process(delta: float) -> void:
 
 	# Check if we should follow the player (WALK mode)
 	if _game_mode and _game_mode.is_walk_mode():
-		_follow_player(delta)
+		if _first_person:
+			_follow_player_first_person()
+		else:
+			_follow_player(delta)
 	else:
 		# BUILD mode - free camera controls
 		_handle_pan(delta)
@@ -129,7 +169,9 @@ func _process(delta: float) -> void:
 
 	# These work in both modes
 	_handle_rotation(delta)
-	_handle_zoom(delta)
+	# No zoom in the eye view: the arm stays at the eye
+	if not _first_person:
+		_handle_zoom(delta)
 
 	# Clamp to world bounds if enabled
 	if use_world_bounds:
@@ -137,6 +179,26 @@ func _process(delta: float) -> void:
 
 	# Emit movement signal if threshold exceeded
 	_check_movement_threshold()
+
+	# The mouse belongs to a dialog while one is open, else to the eye view
+	if _first_person:
+		_update_mouse_capture()
+
+
+func _notification(what: int) -> void:
+	# A pausing dialog opens: this node stops processing from now on, so
+	# the mouse is handed over right here and its return is booked (the
+	# eye view resumes once the dialog closed, also when ESC had released
+	# the mouse before the menu opened)
+	if what == NOTIFICATION_PAUSED and _first_person:
+		_dialog_seen = true
+		_apply_mouse_capture(false)
+
+
+func _exit_tree() -> void:
+	# Never leave the mouse captured for whichever scene comes next
+	_capture_wanted = false
+	_apply_mouse_capture(false)
 
 
 func _follow_player(delta: float) -> void:
@@ -150,7 +212,32 @@ func _follow_player(delta: float) -> void:
 	# Smoothly follow the player
 	global_position = global_position.lerp(target_pos, follow_lerp_speed * delta)
 
+
+## Eye view: the rig is bolted to the head, nothing lags behind
+func _follow_player_first_person() -> void:
+	if not _game_mode or not _game_mode.player:
+		return
+
+	var player: Node3D = _game_mode.player
+	global_position = player.global_position + Vector3(0.0, eye_height, 0.0)
+
+
 func _input(event: InputEvent) -> void:
+	# ESC while the eye view holds the mouse only hands the mouse back
+	# (handled here, so main.gd does not open the menu on this press).
+	# The next ESC opens the menu as before.
+	if _mouse_captured and event.is_action_pressed("ui_cancel"):
+		_capture_wanted = false
+		_apply_mouse_capture(false)
+		get_viewport().set_input_as_handled()
+		return
+
+	if _first_person:
+		# Eye view: the captured mouse looks around, nothing is dragged or zoomed
+		if _mouse_captured and event is InputEventMouseMotion:
+			_apply_mouse_look((event as InputEventMouseMotion).relative)
+		return
+
 	# Handle mouse wheel zoom
 	if event is InputEventMouseButton:
 		var mouse_event := event as InputEventMouseButton
@@ -177,6 +264,131 @@ func _input(event: InputEvent) -> void:
 		if _is_dragging_rotate:
 			_handle_mouse_rotate(motion_event.relative)
 
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not _game_mode or not yaw_pivot:
+		return
+
+	# Unhandled on purpose: a "c" typed into a text field keeps its meaning
+	if event.is_action_pressed("toggle_camera_perspective"):
+		# BUILD has its own camera: the eye view exists inside WALK only
+		if _game_mode.is_walk_mode():
+			set_first_person(not _first_person)
+			get_viewport().set_input_as_handled()
+		return
+
+	# After ESC gave the mouse back, a click on the world takes it again
+	# (clicks on the HUD are consumed by the controls and never get here)
+	if _first_person and not _mouse_captured and event is InputEventMouseButton:
+		var mouse_event := event as InputEventMouseButton
+		if mouse_event.pressed and mouse_event.button_index == MOUSE_BUTTON_LEFT:
+			_capture_wanted = true
+			_dialog_seen = false
+			_apply_mouse_capture(true)
+			get_viewport().set_input_as_handled()
+
+
+## Mouse right looks right (yaw decreases, as the drag rotation does),
+## mouse up looks up (pitch rises towards fp_max_pitch)
+func _apply_mouse_look(relative: Vector2) -> void:
+	if not yaw_pivot or not pitch_pivot:
+		return
+	_yaw_rotation = wrapf(_yaw_rotation - deg_to_rad(relative.x * look_sensitivity_degrees), 0.0, TAU)
+	yaw_pivot.rotation.y = _yaw_rotation
+	pitch_degrees = clampf(pitch_degrees - relative.y * look_sensitivity_degrees, fp_min_pitch, fp_max_pitch)
+	pitch_pivot.rotation_degrees.x = pitch_degrees
+
+
+func _update_mouse_capture() -> void:
+	if MenuDialog.is_any_open():
+		# A dialog has the mouse. Remember that, so it comes back once the
+		# dialog is gone even when ESC had released it before.
+		_dialog_seen = true
+		_apply_mouse_capture(false)
+		return
+	if _dialog_seen:
+		_dialog_seen = false
+		_capture_wanted = true
+	_apply_mouse_capture(_capture_wanted)
+
+
+func _apply_mouse_capture(capture: bool) -> void:
+	if capture:
+		# Re-apply should the system have given the mouse back
+		if not _mouse_captured or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		_mouse_captured = true
+	elif _mouse_captured:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		_mouse_captured = false
+
+
+## True while the eye view is active (WALK mode only)
+func is_first_person() -> bool:
+	return _first_person
+
+
+## True while this rig holds the mouse captured for the eye view
+func is_mouse_captured() -> bool:
+	return _mouse_captured
+
+
+## Switch the WALK perspective. Ignored outside WALK mode.
+func set_first_person(active: bool) -> void:
+	if active == _first_person:
+		return
+	if active and (_game_mode == null or not _game_mode.is_walk_mode()):
+		return
+
+	if active:
+		_enter_first_person()
+	else:
+		_exit_first_person()
+	perspective_changed.emit(_first_person)
+
+
+func _enter_first_person() -> void:
+	_first_person = true
+	# A drag cut short by the switch would otherwise turn the camera on
+	# every later mouse move once the third person is back
+	_is_dragging_pan = false
+	_is_dragging_rotate = false
+
+	# Third-person values come back when the eye view ends
+	if spring_arm:
+		_tp_spring_length = spring_arm.spring_length
+		spring_arm.spring_length = first_person_distance
+	_tp_pitch_degrees = pitch_degrees
+
+	# Look straight ahead, not down at the floor like the RTS camera
+	pitch_degrees = clampf(0.0, fp_min_pitch, fp_max_pitch)
+	if pitch_pivot:
+		pitch_pivot.rotation_degrees.x = pitch_degrees
+
+	_capture_wanted = true
+	_dialog_seen = MenuDialog.is_any_open()
+	_apply_mouse_capture(_capture_wanted and not _dialog_seen)
+
+
+func _exit_first_person() -> void:
+	_first_person = false
+	_capture_wanted = false
+	_dialog_seen = false
+	_apply_mouse_capture(false)
+
+	if spring_arm:
+		spring_arm.spring_length = _tp_spring_length
+	pitch_degrees = _tp_pitch_degrees
+	if pitch_pivot:
+		pitch_pivot.rotation_degrees.x = pitch_degrees
+
+
+func _on_mode_changed(_new_mode: int) -> void:
+	# TAB during the eye view: BUILD starts from the third person
+	if _first_person and _game_mode and _game_mode.is_build_mode():
+		set_first_person(false)
+
+
 func _handle_mouse_pan(relative: Vector2) -> void:
 	# Pan camera based on mouse movement
 	var yaw_rad := _yaw_rotation
@@ -186,6 +398,7 @@ func _handle_mouse_pan(relative: Vector2) -> void:
 	# Invert for intuitive dragging (drag right = camera moves left)
 	var movement := (-right * relative.x - forward * relative.y) * mouse_pan_sensitivity
 	global_position += movement
+
 
 func _handle_mouse_rotate(relative: Vector2) -> void:
 	# Rotate camera yaw based on horizontal mouse movement
@@ -200,6 +413,7 @@ func _handle_mouse_rotate(relative: Vector2) -> void:
 		var pitch_delta := relative.y * mouse_rotate_sensitivity * 0.5
 		pitch_degrees = clampf(pitch_degrees + pitch_delta, min_pitch, max_pitch)
 		pitch_pivot.rotation_degrees.x = pitch_degrees
+
 
 func _handle_pan(delta: float) -> void:
 	# Get pan input vector (WASD or arrow keys)
@@ -227,6 +441,7 @@ func _handle_pan(delta: float) -> void:
 	var movement := (forward * pan_vector.y + right * pan_vector.x) * pan_speed * delta
 	global_position += movement
 
+
 func _handle_rotation(delta: float) -> void:
 	var rotation_input := 0.0
 
@@ -241,6 +456,7 @@ func _handle_rotation(delta: float) -> void:
 		_yaw_rotation = wrapf(_yaw_rotation, 0.0, TAU)
 		yaw_pivot.rotation.y = _yaw_rotation
 
+
 func _handle_zoom(delta: float) -> void:
 	# Zoom via spring arm length
 	var zoom_input := 0.0
@@ -253,14 +469,16 @@ func _handle_zoom(delta: float) -> void:
 	if zoom_input != 0.0:
 		_zoom_by_delta(zoom_input * zoom_speed * delta)
 
+
 func _zoom_by_delta(delta: float) -> void:
-	if not spring_arm:
+	if not spring_arm or _first_person:
 		return
 	spring_arm.spring_length = clampf(
 		spring_arm.spring_length + delta,
 		min_zoom,
 		max_zoom
 	)
+
 
 func _handle_edge_pan(delta: float) -> void:
 	if not edge_pan_enabled or not _viewport:
@@ -303,11 +521,13 @@ func _handle_edge_pan(delta: float) -> void:
 		var movement := (forward * edge_pan_vector.y + right * edge_pan_vector.x) * edge_pan_speed * delta
 		global_position += movement
 
+
 func _clamp_to_world_bounds() -> void:
 	var pos := global_position
 	pos.x = clampf(pos.x, world_min_x, world_max_x)
 	pos.z = clampf(pos.z, world_min_z, world_max_z)
 	global_position = pos
+
 
 func _check_movement_threshold() -> void:
 	var distance := global_position.distance_to(_last_global_position)
@@ -318,6 +538,7 @@ func _check_movement_threshold() -> void:
 		_accumulated_movement = 0.0
 
 	_last_global_position = global_position
+
 
 ## Smoothly pan camera towards a world position (horizontal)
 func look_towards(target_pos: Vector3, lerp_speed: float = 3.0) -> void:
@@ -336,6 +557,7 @@ func look_towards(target_pos: Vector3, lerp_speed: float = 3.0) -> void:
 
 	if yaw_pivot:
 		yaw_pivot.rotation.y = _yaw_rotation
+
 
 ## Smoothly adjust pitch to look at a certain height
 func look_up_towards(target_height: float, lerp_speed: float = 2.0) -> void:

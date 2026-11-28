@@ -20,6 +20,10 @@ var _was_walking: bool = false
 var _walk_tween: Tween
 var _coyote_timer: float = 0.0  ## Remaining coyote time
 var _swimming: bool = false
+## First person (eye view): the body is hidden because the camera sits in
+## its head, and it turns with the view instead of the walking direction.
+## Set by main.gd when the camera rig switches perspective (C key).
+var _first_person: bool = false
 
 ## Riding a vehicle (bicycle): movement is disabled, the vehicle
 ## reparents this node and drives it around; collisions are off while
@@ -27,6 +31,17 @@ var _swimming: bool = false
 var riding: bool = false
 var _saved_collision_layer: int = Config.PLAYER_COLLISION_LAYER
 var _saved_collision_mask: int = 0
+
+## First person (eye view): hide the body, never free it (the interaction
+## area and the prompts keep working, only the visual is gone)
+func set_first_person(active: bool) -> void:
+	_first_person = active
+	if mesh_instance:
+		mesh_instance.visible = not active
+
+
+func is_first_person() -> bool:
+	return _first_person
 
 
 func set_riding(active: bool) -> void:
@@ -166,13 +181,19 @@ func _physics_process(delta: float) -> void:
 			velocity.x = direction.x * speed
 			velocity.z = direction.z * speed
 
-			# Rotate player to face movement direction
-			var target_angle := atan2(direction.x, direction.z)
-			rotation.y = lerp_angle(rotation.y, target_angle, delta * ROTATION_SPEED)
+			# Rotate player to face movement direction (the eye view turns
+			# with the camera below instead)
+			if not _first_person:
+				var target_angle := atan2(direction.x, direction.z)
+				rotation.y = lerp_angle(rotation.y, target_angle, delta * ROTATION_SPEED)
 	else:
 		_is_walking = false
 		velocity.x = 0.0
 		velocity.z = 0.0
+
+	# In the eye view the body faces where the camera looks, standing or walking
+	if _first_person:
+		_face_camera(delta)
 
 	move_and_slide()
 
@@ -196,6 +217,20 @@ func _physics_process(delta: float) -> void:
 	# Update nearest NPC and building
 	_update_nearest_npc()
 	_update_nearest_building()
+
+
+## Turn the body towards the camera's viewing direction (horizontal part
+## only, the same lerp the walking turn uses)
+func _face_camera(delta: float) -> void:
+	var camera := get_viewport().get_camera_3d()
+	if camera == null:
+		return
+	var forward := -camera.global_transform.basis.z
+	forward.y = 0.0
+	if forward.length_squared() < 0.0001:
+		return
+	var target_angle := atan2(forward.x, forward.z)
+	rotation.y = lerp_angle(rotation.y, target_angle, delta * ROTATION_SPEED)
 
 
 func _create_blocky_person() -> void:
