@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="QuizQuestion" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/quiz_question.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+question = "Ein Brötchen kostet 1 Franken. Du bezahlst mit einem 2-Franken-Stück. Wie viel Geld bekommst du zurück?"
+answers = PackedStringArray("1 Franken", "2 Franken", "50 Rappen")
+correct_answer_index = 0
+category = "everyday"
+country = "CH"
+difficulty = 1
+hint = "Zwei minus eins."
+explanation = "2 Franken minus 1 Franken sind 1 Franken zurück. In der Schweiz bezahlst du mit Franken und Rappen: 1 Franken sind 100 Rappen."
+reward_points = 10
+tags = PackedStringArray("money", "shopping", "switzerland", "easy")

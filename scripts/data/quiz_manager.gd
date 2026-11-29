@@ -48,14 +48,30 @@ func _load_questions() -> void:
 	dir.list_dir_end()
 
 
-## Get questions filtered by category and difficulty
+## Country the questions must fit: the one of the current profile. The
+## country is a fact about the player (the police is 117 in Switzerland,
+## 110 in Germany), so it applies to every question, the random quiz and
+## the named topic of an NPC alike. Without a ProfileManager only the
+## universal questions remain.
+func _profile_country() -> String:
+	var profile_mgr: Node = get_node_or_null("/root/ProfileManager")
+	if profile_mgr and profile_mgr.has_method("get_country"):
+		return profile_mgr.get_country()
+	return ""
+
+
+## Get questions filtered by category, difficulty and the profile's country
+## (a question with an empty country is valid everywhere)
 func get_questions(category: String = "", min_difficulty: int = 1, max_difficulty: int = 5) -> Array[QuizQuestion]:
 	var filtered: Array[QuizQuestion] = []
+	var country: String = _profile_country()
 
 	for q in _questions:
 		if category != "" and q.category != category:
 			continue
 		if q.difficulty < min_difficulty or q.difficulty > max_difficulty:
+			continue
+		if not q.matches_country(country):
 			continue
 		filtered.append(q)
 
@@ -70,9 +86,14 @@ func get_questions(category: String = "", min_difficulty: int = 1, max_difficult
 ## police questions), so it is served whatever subjects are picked: before,
 ## every teacher outside the four school subjects (music, art, language)
 ## and every resident role only said "Keine Fragen verfügbar!".
+## The country filter is independent of use_profile: a child in Switzerland
+## must never be told the 110 is their police number. If the country has no
+## questions of its own (Austria), the universal ones are served; questions
+## of another country are never used to fill the pool.
 func get_random_question(category: String = "", max_difficulty: int = 5, use_profile: bool = true) -> QuizQuestion:
 	var allowed_difficulties: Array = [1, 2, 3]
 	var enabled_categories: Array = []
+	var country: String = _profile_country()
 
 	# Get allowed difficulties and categories from profile
 	if use_profile:
@@ -88,7 +109,30 @@ func get_random_question(category: String = "", max_difficulty: int = 5, use_pro
 	if category != "":
 		enabled_categories = []
 
-	# Filter questions by allowed difficulties and categories
+	# Filter questions by allowed difficulties, categories and country
+	var pool: Array[QuizQuestion] = _matching(
+		category, enabled_categories, allowed_difficulties, max_difficulty, country
+	)
+
+	# Fallback: if no questions found, try all difficulties but keep the
+	# category, subject and country filter
+	if pool.is_empty():
+		pool = _matching(category, enabled_categories, [1, 2, 3, 4, 5], 5, country)
+
+	if pool.is_empty():
+		return null
+	return pool[randi() % pool.size()]
+
+
+## Questions of the category (empty = any) that are enabled for the
+## subjects, inside the difficulties and the country (empty = universal only)
+func _matching(
+	category: String,
+	enabled_categories: Array,
+	difficulties: Array,
+	max_difficulty: int,
+	country: String
+) -> Array[QuizQuestion]:
 	var pool: Array[QuizQuestion] = []
 	for q in _questions:
 		# Check category filter
@@ -99,21 +143,12 @@ func get_random_question(category: String = "", max_difficulty: int = 5, use_pro
 			continue
 		if q.difficulty > max_difficulty:
 			continue
-		if q.difficulty in allowed_difficulties:
-			pool.append(q)
-
-	# Fallback: if no questions found, try all difficulties but keep category filter
-	if pool.is_empty():
-		for q in _questions:
-			if category != "" and q.category != category:
-				continue
-			if enabled_categories.size() > 0 and q.category not in enabled_categories:
-				continue
-			pool.append(q)
-
-	if pool.is_empty():
-		return null
-	return pool[randi() % pool.size()]
+		if not (q.difficulty in difficulties):
+			continue
+		if not q.matches_country(country):
+			continue
+		pool.append(q)
+	return pool
 
 
 ## Start a new quiz session with N questions

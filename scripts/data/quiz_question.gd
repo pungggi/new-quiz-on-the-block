@@ -18,6 +18,13 @@ class_name QuizQuestion
 ## Educational category (e.g., "math", "science", "history", "geography")
 @export var category: String = "general"
 
+## Country the question's facts belong to (ISO 3166-1 alpha-2, e.g. "CH",
+## "DE", "AT"). Empty = valid in every country. Emergency numbers and
+## money are country facts: the 110 is the police in Germany, in
+## Switzerland it is the 117, so such questions carry their country and
+## QuizManager only serves them to profiles living there.
+@export var country: String = ""
+
 ## Difficulty level from 1 (easy) to 5 (hard)
 @export_range(1, 5) var difficulty: int = 1
 
@@ -37,6 +44,13 @@ class_name QuizQuestion
 ## Returns true if the given answer index is correct
 func is_correct(answer_index: int) -> bool:
 	return answer_index == correct_answer_index
+
+
+## True if the question may be asked in the given country: a question
+## without a country is valid everywhere, one with a country only there.
+## An empty country_code (no profile known) only matches universal ones.
+func matches_country(country_code: String) -> bool:
+	return country.is_empty() or country == country_code
 
 
 ## Returns the correct answer text
