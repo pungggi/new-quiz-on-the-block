@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="QuizQuestion" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/quiz_question.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+question = "Was macht die Polizei?"
+answers = PackedStringArray("Sie hilft Menschen und achtet darauf, dass sich alle an die Regeln halten", "Sie backt Brötchen für die ganze Stadt", "Sie baut die Häuser in deiner Stadt")
+correct_answer_index = 0
+category = "police"
+difficulty = 1
+hint = "Sie trägt eine Uniform und hat ein Blaulicht auf dem Auto."
+explanation = "Polizistinnen und Polizisten helfen in Notlagen, klären Unfälle auf und passen auf, dass Gesetze und Regeln eingehalten werden."
+reward_points = 10
+tags = PackedStringArray("police", "job", "easy")
+

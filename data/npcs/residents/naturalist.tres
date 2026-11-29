@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="NPCData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/npc_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "naturalist"
+display_name = "Naturforscher"
+category = "science"
+reward_points = 15
+color = Color(0.2, 0.7, 0.3, 1)
+shape_type = 3
+emoji = "🌳"
+description = "Entdeckt Pflanzen und Tiere im Park."
+article = "Ein"
+can_make_fire = true
+

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="QuizQuestion" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/quiz_question.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+question = "Was tust du, wenn deine Kleidung brennt?"
+answers = PackedStringArray("Schnell davonrennen", "Stopp! Hinlegen und rollen", "Weiterlaufen und laut schreien")
+correct_answer_index = 1
+category = "fire"
+difficulty = 1
+hint = "Rennen bringt Luft an die Flammen - und macht sie größer."
+explanation = "Rennen facht das Feuer an. Hinlegen und Rollen erstickt die Flammen, weil keine Luft mehr hinkommt. Merke: Stopp, hinlegen, rollen!"
+reward_points = 10
+tags = PackedStringArray("fire", "safety", "easy")
+

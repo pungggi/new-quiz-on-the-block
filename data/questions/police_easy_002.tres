@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="QuizQuestion" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/quiz_question.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+question = "Wo darfst du am sichersten über die Straße gehen?"
+answers = PackedStringArray("Überall, wo es dir passt", "Am Zebrastreifen oder bei Grün an der Ampel", "Zwischen parkenden Autos hindurch")
+correct_answer_index = 1
+category = "police"
+difficulty = 1
+hint = "Suche die weißen Streifen auf der Straße."
+explanation = "An Zebrastreifen und Ampeln haben Fußgänger Vorrang. Trotzdem immer zuerst schauen, ob wirklich kein Auto kommt!"
+reward_points = 10
+tags = PackedStringArray("traffic", "zebra", "police", "easy")
+

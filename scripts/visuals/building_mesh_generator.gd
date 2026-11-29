@@ -191,6 +191,8 @@ static func generate(building: BuildingData, level: int = 0) -> ArrayMesh:
 				_generate_infrastructure(st_body, st_win, size, primary, secondary)
 		_:
 			_generate_default(st_body, st_win, size, primary, secondary)
+			if building.display_name == "Polizeistation":
+				_add_police_details(st_body, st_win, size, secondary)
 
 	st_body.generate_normals()
 	st_win.generate_normals()
@@ -341,4 +343,25 @@ static func _generate_street_lamp(st_body: SurfaceTool, _st_win: SurfaceTool, _s
 	# Lamp bulb housing (warm yellow)
 	st_body.set_color(Color(0.9, 0.85, 0.6))
 	_add_box(st_body, Vector3(0.4, 1.72, 0.05), Vector3(0.2, 0.13, 0.2))
+#endregion
+
+
+#region Public Service Details
+## Police station (a "public" building, so the default block): a white
+## band around the walls above the ground-floor windows and a blue beacon
+## on the roof. The band sits on the window surface, so it glows at night
+## like the windows. Same box style as everything else here.
+static func _add_police_details(st_body: SurfaceTool, st_win: SurfaceTool, size: Vector3, secondary: Color) -> void:
+	st_win.set_color(secondary)
+	var band_y: float = 0.35 + WINDOW_SIZE.y + 0.08
+	# Front (+Z) and both sides; the back stays plain
+	_add_box(st_win, Vector3(0.0, band_y, size.z + 0.01), Vector3(size.x, 0.12, WINDOW_DEPTH))
+	_add_box(st_win, Vector3(size.x + 0.01, band_y, 0.0), Vector3(WINDOW_DEPTH, 0.12, size.z))
+	_add_box(st_win, Vector3(-WINDOW_DEPTH, band_y, 0.0), Vector3(WINDOW_DEPTH, 0.12, size.z))
+	# Beacon: white base, blue light, in the middle of the roof (the AC unit
+	# and the chimney of the default roof sit in other corners)
+	st_body.set_color(Color(0.95, 0.95, 0.98))
+	_add_box(st_body, Vector3(size.x * 0.5 - 0.25, size.y, size.z * 0.5 - 0.12), Vector3(0.5, 0.08, 0.24))
+	st_body.set_color(Color(0.25, 0.45, 1.0))
+	_add_box(st_body, Vector3(size.x * 0.5 - 0.2, size.y + 0.08, size.z * 0.5 - 0.1), Vector3(0.4, 0.1, 0.2))
 #endregion

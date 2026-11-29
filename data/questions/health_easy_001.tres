@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="QuizQuestion" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/quiz_question.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+question = "Wie oft putzt du deine Zähne am besten?"
+answers = PackedStringArray("Einmal pro Woche", "Zweimal am Tag", "Erst, wenn sie wehtun")
+correct_answer_index = 1
+category = "health"
+difficulty = 1
+hint = "Morgens und abends."
+explanation = "Morgens und abends Zähneputzen entfernt die Bakterien, bevor sie Löcher in die Zähne machen."
+reward_points = 10
+tags = PackedStringArray("teeth", "hygiene", "easy")
+

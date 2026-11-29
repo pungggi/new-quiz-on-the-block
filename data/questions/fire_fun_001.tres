@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="QuizQuestion" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/quiz_question.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+question = "Warum kriecht man bei Rauch im Raum am Boden entlang?"
+answers = PackedStringArray("Weil der Boden weicher ist", "Weil oben der Rauch ist und unten noch gute Luft", "Weil man unten schneller läuft")
+correct_answer_index = 1
+category = "fire"
+difficulty = 2
+hint = "Rauch ist leicht und steigt nach oben."
+explanation = "Rauch steigt nach oben. Am Boden bleibt länger gute Luft zum Atmen, deshalb kriecht man dort zum Ausgang."
+reward_points = 15
+tags = PackedStringArray("fire", "smoke", "safety", "medium")
+

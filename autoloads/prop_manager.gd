@@ -513,6 +513,12 @@ func _select_prop_for_category(category: String) -> PropData:
 
 #region Position Tracking
 
+## True if a prop (placed or scattered) stands on this cell. Building
+## residents ask before they move in next to their building.
+func is_cell_occupied(x: int, z: int) -> bool:
+	return _occupied_positions.has(Vector2i(x, z))
+
+
 func _is_position_free(pos: Vector3) -> bool:
 	var key := Vector2i(int(floor(pos.x)), int(floor(pos.z)))
 	if _occupied_positions.has(key):

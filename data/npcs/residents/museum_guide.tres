@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="NPCData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/npc_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "museum_guide"
+display_name = "Museumsführer"
+category = "history"
+reward_points = 15
+color = Color(0.8, 0.7, 0.5, 1)
+shape_type = 2
+emoji = "🏛"
+description = "Erzählt Geschichten aus alten Zeiten."
+article = "Ein"
+can_make_fire = false
+

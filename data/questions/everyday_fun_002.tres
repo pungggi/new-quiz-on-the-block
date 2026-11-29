@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="QuizQuestion" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/quiz_question.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+question = "Du hast dich im Laden von deinen Eltern getrennt. Was tust du?"
+answers = PackedStringArray("Ruhig bleiben und eine Verkäuferin oder einen Kassierer um Hilfe bitten", "Schnell aus dem Laden rennen und allein nach Hause", "Laut weinen und auf der Stelle stehen bleiben")
+correct_answer_index = 0
+category = "everyday"
+difficulty = 2
+hint = "Die Leute an der Kasse helfen dir."
+explanation = "Ruhig bleiben und das Personal ansprechen: Verkäuferinnen und Kassierer kennen sich aus und finden deine Eltern."
+reward_points = 15
+tags = PackedStringArray("shopping", "safety", "medium")
+

@@ -17,4 +17,5 @@ stackable = false
 population = 0
 education_bonus = 1.5
 income = 0
+resident_id = "principal"
 

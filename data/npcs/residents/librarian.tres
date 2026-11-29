@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="NPCData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/npc_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "librarian"
+display_name = "Bibliothekarin"
+category = "language"
+reward_points = 12
+color = Color(0.55, 0.27, 0.07, 1)
+shape_type = 0
+emoji = "📚"
+description = "Kennt jedes Buch und jedes Wort."
+article = "Eine"
+can_make_fire = false
+

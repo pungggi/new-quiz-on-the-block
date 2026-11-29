@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="QuizQuestion" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/quiz_question.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+question = "Was schützt deine Haut an einem sonnigen Sommertag?"
+answers = PackedStringArray("Nichts, Sonne ist immer gesund", "Sonnencreme und eine Mütze", "Butter aus der Küche")
+correct_answer_index = 1
+category = "health"
+difficulty = 1
+hint = "Cremen, Mütze auf, in den Schatten."
+explanation = "Sonnencreme und eine Mütze schützen vor Sonnenbrand. Und genug trinken gehört dazu!"
+reward_points = 10
+tags = PackedStringArray("sun", "skin", "easy")
+

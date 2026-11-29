@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="QuizQuestion" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/quiz_question.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+question = "In welcher Reihenfolge handelst du richtig, wenn du einen Brand entdeckst?"
+answers = PackedStringArray("Fotos machen, dann warten", "Selbst löschen, dann rufen", "Rausgehen und dann die 112 rufen")
+correct_answer_index = 2
+category = "fire"
+difficulty = 2
+hint = "Erst in Sicherheit, dann Hilfe holen."
+explanation = "Zuerst aus dem Gebäude, dann den Notruf wählen. Löschen überlässt du der Feuerwehr - dein Leben ist wichtiger."
+reward_points = 15
+tags = PackedStringArray("fire", "emergency", "medium")
+

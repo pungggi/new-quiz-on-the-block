@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="QuizQuestion" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/quiz_question.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+question = "Was gehört auf einen gesunden Frühstückstisch?"
+answers = PackedStringArray("Brot, Obst und Milch", "Nur Gummibärchen", "Nur Limonade")
+correct_answer_index = 0
+category = "everyday"
+difficulty = 1
+hint = "Denk an Brot, Apfel und Milch."
+explanation = "Brot, Obst und Milch geben dir Energie, Vitamine und Kraft für den ganzen Tag."
+reward_points = 10
+tags = PackedStringArray("food", "breakfast", "easy")
+

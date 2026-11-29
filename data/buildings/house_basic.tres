@@ -17,4 +17,5 @@ stackable = true
 population = 4
 education_bonus = 0.0
 income = 0
+resident_id = "resident"
 

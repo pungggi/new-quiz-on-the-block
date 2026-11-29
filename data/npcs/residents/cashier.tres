@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="NPCData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/npc_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "cashier"
+display_name = "Kassierer"
+category = "everyday"
+reward_points = 10
+color = Color(0.45, 0.25, 0.6, 1)
+shape_type = 1
+emoji = "🎬"
+description = "Verkauft die Kinokarten und das Popcorn."
+article = "Ein"
+can_make_fire = false
+

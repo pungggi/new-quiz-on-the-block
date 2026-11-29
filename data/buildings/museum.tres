@@ -17,4 +17,5 @@ stackable = false
 population = 0
 education_bonus = 0.2
 income = 3
+resident_id = "museum_guide"
 
