@@ -22,15 +22,32 @@ const RIGHT_LEG_POS := Vector3(0.1, 0, 0)
 ## Hair style dimensions
 const HAIR_SHORT_SIZE := Vector3(0.37, 0.12, 0.37)
 const HAIR_SHORT_POS := Vector3(0, 0.17, 0)
+## Long hair sits above the eyes (it reaches down to the eye line at the
+## back and sides, but never over the face)
 const HAIR_LONG_SIZE := Vector3(0.38, 0.25, 0.38)
-const HAIR_LONG_POS := Vector3(0, 0.12, 0)
+const HAIR_LONG_POS := Vector3(0, 0.15, 0)
 const HAIR_SPIKY_SIZE := Vector3(0.32, 0.18, 0.32)
 const HAIR_SPIKY_POS := Vector3(0, 0.20, 0)
 
-## Glasses dimensions
-const GLASSES_ROUND_SIZE := Vector3(0.36, 0.08, 0.05)
-const GLASSES_SQUARE_SIZE := Vector3(0.38, 0.10, 0.05)
-const GLASSES_POS := Vector3(0, 0.02, 0.16)
+## Glasses: two lenses in front of the eyes plus a bridge, translucent so
+## the eyes stay visible. "Round" = narrower lenses than "square".
+const LENS_ROUND_SIZE := Vector3(0.11, 0.09, 0.03)
+const LENS_SQUARE_SIZE := Vector3(0.14, 0.10, 0.03)
+const LENS_OFFSET_X := 0.09
+const LENS_POS := Vector3(0, -0.005, 0.215)
+const BRIDGE_SIZE := Vector3(0.04, 0.025, 0.02)
+const BRIDGE_POS := Vector3(0, -0.005, 0.215)
+
+## Eyes: a white sclera on the face (+Z - characters face along +Z, they
+## turn with atan2(x, z)) with a dark pupil in front of it
+const EYE_SIZE := Vector3(0.08, 0.08, 0.02)
+const EYE_OFFSET_X := 0.08
+const EYE_POS_Y := -0.01
+const EYE_POS_Z := 0.185
+const PUPIL_SIZE := Vector3(0.04, 0.05, 0.02)
+const PUPIL_POS_Z := 0.2
+const EYE_WHITE := Color(0.98, 0.98, 0.96)
+const PUPIL_COLOR := Color(0.12, 0.1, 0.1)
 
 ## Hat dimensions
 const CAP_SIZE := Vector3(0.40, 0.10, 0.42)
@@ -51,6 +68,11 @@ static var _hair_long_mesh: BoxMesh
 static var _hair_spiky_mesh: BoxMesh
 static var _glasses_round_mesh: BoxMesh
 static var _glasses_square_mesh: BoxMesh
+static var _eye_mesh: BoxMesh
+static var _pupil_mesh: BoxMesh
+static var _bridge_mesh: BoxMesh
+static var _eye_white_mat: StandardMaterial3D
+static var _pupil_mat: StandardMaterial3D
 static var _meshes_initialized: bool = false
 
 static func _ensure_meshes() -> void:
@@ -72,11 +94,22 @@ static func _ensure_meshes() -> void:
 	_hair_long_mesh.size = HAIR_LONG_SIZE
 	_hair_spiky_mesh = BoxMesh.new()
 	_hair_spiky_mesh.size = HAIR_SPIKY_SIZE
-	# Glasses meshes
+	# Glasses meshes (lenses + bridge)
 	_glasses_round_mesh = BoxMesh.new()
-	_glasses_round_mesh.size = GLASSES_ROUND_SIZE
+	_glasses_round_mesh.size = LENS_ROUND_SIZE
 	_glasses_square_mesh = BoxMesh.new()
-	_glasses_square_mesh.size = GLASSES_SQUARE_SIZE
+	_glasses_square_mesh.size = LENS_SQUARE_SIZE
+	# Eyes (shared meshes and materials: they never change per character)
+	_eye_mesh = BoxMesh.new()
+	_eye_mesh.size = EYE_SIZE
+	_pupil_mesh = BoxMesh.new()
+	_pupil_mesh.size = PUPIL_SIZE
+	_bridge_mesh = BoxMesh.new()
+	_bridge_mesh.size = BRIDGE_SIZE
+	_eye_white_mat = StandardMaterial3D.new()
+	_eye_white_mat.albedo_color = EYE_WHITE
+	_pupil_mat = StandardMaterial3D.new()
+	_pupil_mat.albedo_color = PUPIL_COLOR
 	_meshes_initialized = true
 #endregion
 
@@ -108,6 +141,8 @@ static func build_from_customization(root: Node3D, customization: PlayerCustomiz
 	leg_mat.albedo_color = customization.pants_color
 	var glasses_mat := StandardMaterial3D.new()
 	glasses_mat.albedo_color = customization.glasses_color
+	glasses_mat.albedo_color.a = 0.45 # lenses: the eyes show through
+	glasses_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	var hat_mat := StandardMaterial3D.new()
 	hat_mat.albedo_color = customization.hat_color
 
@@ -120,6 +155,9 @@ static func build_from_customization(root: Node3D, customization: PlayerCustomiz
 	var head := _create_mesh_instance(_head_mesh, HEAD_POS, skin_mat)
 	root.add_child(head)
 	result.body_parts["head"] = head
+
+	# EYES
+	_add_eyes(head)
 
 	# HAIR
 	if customization.hair_style != PlayerCustomization.HairStyle.BALD:
@@ -189,6 +227,9 @@ static func build_npc(root: Node3D, body_color: Color, hair_color: Color) -> Bui
 	root.add_child(head)
 	result.body_parts["head"] = head
 
+	# EYES
+	_add_eyes(head)
+
 	# HAIR (always short for NPCs)
 	var hair := _create_hair(PlayerCustomization.HairStyle.SHORT, hair_mat)
 	head.add_child(hair)
@@ -246,19 +287,32 @@ static func _create_hair(style: PlayerCustomization.HairStyle, mat: Material) ->
 	return hair
 
 
-static func _create_glasses(gtype: PlayerCustomization.GlassesType, mat: Material) -> MeshInstance3D:
-	var glasses := MeshInstance3D.new()
+## Two eyes on the face (+Z) of the head: white sclera with a dark pupil
+## in front, shared meshes and materials
+static func _add_eyes(head: Node3D) -> void:
+	for side: int in [-1, 1]:
+		var x: float = EYE_OFFSET_X * float(side)
+		var eye := _create_mesh_instance(_eye_mesh, Vector3(x, EYE_POS_Y, EYE_POS_Z), _eye_white_mat)
+		eye.name = "LeftEye" if side < 0 else "RightEye"
+		head.add_child(eye)
+		var pupil := _create_mesh_instance(_pupil_mesh, Vector3(0.0, -0.005, PUPIL_POS_Z - EYE_POS_Z), _pupil_mat)
+		pupil.name = "Pupil"
+		eye.add_child(pupil)
+
+
+## Glasses in front of the eyes: two translucent lenses and a bridge.
+## Returns the frame node (the lenses are its children).
+static func _create_glasses(gtype: PlayerCustomization.GlassesType, mat: Material) -> Node3D:
+	var glasses := Node3D.new()
 	glasses.name = "Glasses"
-
-	# Use shared meshes
-	match gtype:
-		PlayerCustomization.GlassesType.ROUND:
-			glasses.mesh = _glasses_round_mesh
-		PlayerCustomization.GlassesType.SQUARE:
-			glasses.mesh = _glasses_square_mesh
-
-	glasses.position = GLASSES_POS
-	glasses.material_override = mat
+	var lens: BoxMesh = _glasses_square_mesh
+	if gtype == PlayerCustomization.GlassesType.ROUND:
+		lens = _glasses_round_mesh
+	for side: int in [-1, 1]:
+		var lens_instance := _create_mesh_instance(lens, Vector3(LENS_OFFSET_X * float(side), LENS_POS.y, LENS_POS.z), mat)
+		lens_instance.name = "LensLeft" if side < 0 else "LensRight"
+		glasses.add_child(lens_instance)
+	glasses.add_child(_create_mesh_instance(_bridge_mesh, BRIDGE_POS, mat))
 	return glasses
 
 

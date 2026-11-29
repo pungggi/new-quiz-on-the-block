@@ -296,8 +296,10 @@ func _clamp_target_to_world() -> void:
 
 
 func _play_spawn_animation() -> void:
-	# Scale from 0 to 1 with bounce
-	scale = Vector3.ZERO
+	# Scale from (almost) 0 to 1 with bounce. Not exactly zero: the
+	# character may start walking at once, and move_and_slide() inverts the
+	# transform (a zero scale logs "det == 0" every physics frame).
+	scale = Vector3.ONE * 0.01
 	var tween := create_tween()
 	tween.tween_property(self, "scale", Vector3(1.2, 1.2, 1.2), 0.2).set_ease(Tween.EASE_OUT)
 	tween.tween_property(self, "scale", Vector3.ONE, 0.1).set_ease(Tween.EASE_IN_OUT)
