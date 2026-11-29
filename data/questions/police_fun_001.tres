@@ -13,3 +13,4 @@ hint = "Polizisten sind Helfer, keine Angst-Personen."
 explanation = "Polizisten sind dafür da, dir zu helfen. Wer freundlich und ehrlich antwortet, kann am besten unterstützt werden."
 reward_points = 15
 tags = PackedStringArray("police", "behavior", "medium")
+

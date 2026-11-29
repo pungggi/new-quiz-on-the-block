@@ -13,3 +13,4 @@ hint = "Rennen bringt Luft an die Flammen - und macht sie größer."
 explanation = "Rennen facht das Feuer an. Hinlegen und Rollen erstickt die Flammen, weil keine Luft mehr hinkommt. Merke: Stopp, hinlegen, rollen!"
 reward_points = 10
 tags = PackedStringArray("fire", "safety", "easy")
+

@@ -13,3 +13,4 @@ hint = "Die Zahl klingt wie 'elf-null'."
 explanation = "Die 110 ist der Notruf der Polizei in Deutschland. Die 112 ist für Feuerwehr und Rettungsdienst."
 reward_points = 10
 tags = PackedStringArray("emergency", "number", "police", "easy")
+

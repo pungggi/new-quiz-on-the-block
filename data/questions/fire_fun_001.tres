@@ -13,3 +13,4 @@ hint = "Rauch ist leicht und steigt nach oben."
 explanation = "Rauch steigt nach oben. Am Boden bleibt länger gute Luft zum Atmen, deshalb kriecht man dort zum Ausgang."
 reward_points = 15
 tags = PackedStringArray("fire", "smoke", "safety", "medium")
+

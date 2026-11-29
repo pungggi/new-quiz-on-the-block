@@ -13,3 +13,4 @@ hint = "Die Leute an der Kasse helfen dir."
 explanation = "Ruhig bleiben und das Personal ansprechen: Verkäuferinnen und Kassierer kennen sich aus und finden deine Eltern."
 reward_points = 15
 tags = PackedStringArray("shopping", "safety", "medium")
+

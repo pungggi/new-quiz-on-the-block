@@ -13,3 +13,4 @@ hint = "Erst in Sicherheit, dann Hilfe holen."
 explanation = "Zuerst aus dem Gebäude, dann den Notruf wählen. Löschen überlässt du der Feuerwehr - dein Leben ist wichtiger."
 reward_points = 15
 tags = PackedStringArray("fire", "emergency", "medium")
+

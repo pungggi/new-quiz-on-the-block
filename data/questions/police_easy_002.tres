@@ -13,3 +13,4 @@ hint = "Suche die weißen Streifen auf der Straße."
 explanation = "An Zebrastreifen und Ampeln haben Fußgänger Vorrang. Trotzdem immer zuerst schauen, ob wirklich kein Auto kommt!"
 reward_points = 10
 tags = PackedStringArray("traffic", "zebra", "police", "easy")
+

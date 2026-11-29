@@ -279,15 +279,15 @@ func _is_walkable(x: float, z: float) -> bool:
 ## collision layers, the NPC's own layer is not in the mask). The own home
 ## building counts too: residents walk around it, never into it.
 func _is_blocked_by_structure(pos: Vector3) -> bool:
-	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
-	if space == null:
+	var world: World3D = get_world_3d()
+	if world == null:
 		return false
 	var query := PhysicsPointQueryParameters3D.new()
 	query.position = Vector3(pos.x, pos.y + 0.5, pos.z)
 	query.collision_mask = Config.BUILDING_COLLISION_LAYER | Config.PROP_COLLISION_LAYER
 	query.collide_with_bodies = true
 	query.collide_with_areas = false
-	return not space.intersect_point(query).is_empty()
+	return not world.direct_space_state.intersect_point(query).is_empty()
 
 
 func _clamp_target_to_world() -> void:

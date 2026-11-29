@@ -13,3 +13,4 @@ hint = "Morgens und abends."
 explanation = "Morgens und abends Zähneputzen entfernt die Bakterien, bevor sie Löcher in die Zähne machen."
 reward_points = 10
 tags = PackedStringArray("teeth", "hygiene", "easy")
+

@@ -13,3 +13,4 @@ hint = "Denk an Brot, Apfel und Milch."
 explanation = "Brot, Obst und Milch geben dir Energie, Vitamine und Kraft für den ganzen Tag."
 reward_points = 10
 tags = PackedStringArray("food", "breakfast", "easy")
+

@@ -13,3 +13,4 @@ hint = "Denk an das Frühstück und das stille Örtchen."
 explanation = "Mit Seife wäschst du Keime ab, bevor sie in den Mund oder zu anderen Menschen kommen - auch wenn die Hände sauber aussehen."
 reward_points = 10
 tags = PackedStringArray("hygiene", "hands", "easy")
+

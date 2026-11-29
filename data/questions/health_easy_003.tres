@@ -13,3 +13,4 @@ hint = "Cremen, Mütze auf, in den Schatten."
 explanation = "Sonnencreme und eine Mütze schützen vor Sonnenbrand. Und genug trinken gehört dazu!"
 reward_points = 10
 tags = PackedStringArray("sun", "skin", "easy")
+

@@ -13,3 +13,4 @@ hint = "Sie hat ein Stethoskop um den Hals."
 explanation = "Ärztinnen und Ärzte untersuchen, behandeln und beraten Patienten, damit diese wieder gesund werden."
 reward_points = 15
 tags = PackedStringArray("doctor", "job", "medium")
+

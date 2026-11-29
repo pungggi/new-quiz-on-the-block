@@ -13,3 +13,4 @@ hint = "Er hängt an der Decke und ist sehr laut."
 explanation = "Ein Rauchmelder bemerkt Rauch und piept dann ganz laut. So haben alle Zeit, das Haus zu verlassen."
 reward_points = 10
 tags = PackedStringArray("fire", "smoke", "safety", "easy")
+

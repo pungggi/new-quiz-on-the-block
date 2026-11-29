@@ -13,3 +13,4 @@ hint = "Der Notruf der Feuerwehr gilt in ganz Europa: eins-eins-zwei."
 explanation = "Die 112 ist der Notruf für Feuerwehr und Rettungsdienst. Die 110 ist die Polizei."
 reward_points = 10
 tags = PackedStringArray("emergency", "fire", "easy")
+

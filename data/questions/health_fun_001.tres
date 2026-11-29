@@ -13,3 +13,4 @@ hint = "Denk an Schlaf, Bewegung und Durst."
 explanation = "Schlaf, Bewegung und Wasser geben deinem Körper Energie und halten dich gesund."
 reward_points = 15
 tags = PackedStringArray("health", "habits", "medium")
+

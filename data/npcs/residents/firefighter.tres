@@ -14,3 +14,4 @@ emoji = "🚒"
 description = "Löscht Brände und hilft in jeder Notlage."
 article = "Eine"
 can_make_fire = false
+

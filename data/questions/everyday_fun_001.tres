@@ -13,3 +13,4 @@ hint = "Schau in die Backstube."
 explanation = "Mehl, Eier, Butter und Zucker sind die Grundlage vieler Kuchen. Die Bäckerin in der Stadt weiß dazu noch mehr."
 reward_points = 15
 tags = PackedStringArray("baking", "household", "medium")
+

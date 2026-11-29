@@ -13,3 +13,4 @@ hint = "Sie trägt eine Uniform und hat ein Blaulicht auf dem Auto."
 explanation = "Polizistinnen und Polizisten helfen in Notlagen, klären Unfälle auf und passen auf, dass Gesetze und Regeln eingehalten werden."
 reward_points = 10
 tags = PackedStringArray("police", "job", "easy")
+

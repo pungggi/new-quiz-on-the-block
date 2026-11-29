@@ -13,3 +13,4 @@ hint = "Aus alten Plastikflaschen kann man Neues herstellen."
 explanation = "Plastikflaschen gehören in die Wertstofftonne. Dort werden sie gesammelt und zu neuen Dingen verarbeitet."
 reward_points = 10
 tags = PackedStringArray("recycling", "household", "easy")
+
